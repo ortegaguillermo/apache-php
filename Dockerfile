@@ -1,20 +1,22 @@
-FROM php:8.2-apache-buster
+FROM php:8.3-apache-bookworm
 
 LABEL maintainer="guillermortega1e@gmail.com"
 
-ENV SERVER_NAME "localhost"
-ENV WEBSERVER_USER "www-data"
-ENV LOCAL_USER "local"
-ENV IDEKEY "PHPSTORM"
-ENV REMOTEPORT "9000"
+ENV SERVER_NAME="localhost"
+ENV WEBSERVER_USER="www-data"
+ENV LOCAL_USER="local"
+ENV IDEKEY="PHPSTORM"
+ENV REMOTEPORT="9000"
 
 RUN groupadd localGroup -g 3000
-RUN useradd -g 3000 -m -d /home/${LOCAL_USER} -s /bin/bash ${LOCAL_USER} && usermod -g www-data ${LOCAL_USER} 
+RUN useradd -g 3000 -m -d /home/${LOCAL_USER} -s /bin/bash ${LOCAL_USER}\
+    && usermod -g www-data ${LOCAL_USER} 
 RUN mkdir /home/$LOCAL_USER/.ssh
 RUN passwd ${LOCAL_USER} -d
 RUN groups ${LOCAL_USER}
 
-RUN apt-get update && apt-get install -y --no-install-recommends locales wget apt-utils tcl build-essential -y
+RUN apt update && apt install -y --no-install-recommends locales wget \
+    apt-utils tcl build-essential -y
 RUN set -x; \
     locale-gen es_MX.UTF-8 && \
     update-locale && \
@@ -25,10 +27,38 @@ RUN locale-gen en_US.UTF-8
 RUN update-locale LANG=en_US.UTF-8
 RUN echo "export LANG=en_US.UTF-8\nexport LANGUAGE=en_US.UTF-8\nexport LC_ALL=en_US.UTF-8\nexport PYTHONIOENCODING=UTF-8" | tee -a /etc/bash.bashrc
 
-RUN apt-get install zip unzip sshpass libzip-dev libonig-dev xvfb libxi6 -y
-RUN apt-get install libgconf-2-4 telnet python-pip gcc g++ make librabbitmq-dev libbz2-dev -y
-RUN apt-get install libicu-dev libxml2-dev libxslt1-dev libfreetype6-dev libjpeg62-turbo-dev -y
-RUN apt-get install libpng-dev git vim openssh-server ocaml expect curl libssl-dev libcurl4-openssl-dev pkg-config -y
+RUN apt install \
+    zip \
+    unzip \
+    sshpass \
+    libzip-dev \
+    libonig-dev \
+    xvfb \
+    libxi6 -y
+
+RUN apt install libgconf-2-4 \
+    telnet \
+    gcc \
+    g++ \
+    make \
+    libbz2-dev -y
+
+RUN apt install libicu-dev \
+    libxml2-dev \
+    libxslt1-dev \
+    libfreetype6-dev \
+    libjpeg62-turbo-dev -y
+
+RUN apt install libpng-dev \
+    git \
+    vim \
+    openssh-server \
+    ocaml \
+    expect \
+    curl \
+    libssl-dev \
+    libcurl4-openssl-dev \
+    pkg-config -y
 
 RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
     && docker-php-ext-configure hash --with-mhash 
@@ -52,8 +82,9 @@ RUN docker-php-ext-install mbstring \
     xml \
     xsl \
     zip
-RUN apt install libmemcached-dev libmemcached11 -y && pecl install memcached && docker-php-ext-enable memcached
-RUN pecl install amqp && docker-php-ext-enable amqp
+RUN apt install libmemcached-dev libmemcached11 -y && pecl install memcached \
+    && docker-php-ext-enable memcached
+# RUN pecl install amqp && docker-php-ext-enable amqp
 # RUN pecl install xdebug && docker-php-ext-enable xdebug \
 #     && echo "xdebug.idekey = ${IDEKEY}" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
 #     && echo "xdebug.remote_port = ${REMOTEPORT}" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
@@ -69,8 +100,9 @@ RUN pecl install amqp && docker-php-ext-enable amqp
 #     && echo "xdebug.show_local_vars = on" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
 #     && echo "xdebug.cli_color = 1" >> /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini \
 #     && chmod 666 /usr/local/etc/php/conf.d/docker-php-ext-xdebug.ini
-RUN apt-get install gnupg2 gnupg -y
-RUN apt-get install net-tools openssh-server nano vim mariadb-client -y && apt-get install -y apache2 \
+RUN apt install gnupg2 gnupg -y
+RUN apt install net-tools openssh-server nano vim mariadb-client -y \
+    && apt install -y apache2 \
     && a2enmod rewrite \
     && a2enmod proxy \
     && a2enmod proxy_fcgi\
